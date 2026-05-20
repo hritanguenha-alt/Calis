@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#090b10"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="CALIS"/>
+<meta name="description" content="App completo de Calistenia — treinos, skills, cronómetro, totalmente offline"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<link rel="icon" type="image/png" href="icon-192.png"/>
+<title>CALIS — Calistenia Completa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#090b10;
+  --surface:#0f1218;
+  --card:#141820;
+  --card2:#1a2030;
+  --border:#1e2535;
+  --border2:#252d3f;
+  --orange:#ff6b2b;
+  --orange2:#ff9a56;
+  --cyan:#00e5ff;
+  --green:#39ff14;
+  --yellow:#ffd700;
+  --red:#ff3355;
+  --purple:#b06bff;
+  --text:#e8eaf2;
+  --muted:#5a6278;
+  --r:12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Rajdhani','Segoe UI',system-ui,sans-serif;
+  min-height:100dvh;overflow-x:hidden;
+}
+
+/* SCANLINE effect */
+body::after{
+  content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);
+}
+
+/* GRID BACKGROUND */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,107,43,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,107,43,.04) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+
+/* ── LAYOUT ────── */
+.shell{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100dvh}
+
+/* ── HEADER ────── */
+header{
+  padding:0 20px;
+  background:rgba(9,11,16,.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:200;
+}
+.header-inner{
+  max-width:900px;margin:0 auto;
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;
+}
+.logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2rem;letter-spacing:.1em;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.logo-sub{font-size:.65rem;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;margin-top:-4px}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+
+.btn-hdr{
+  padding:7px 14px;border-radius:8px;border:1px solid var(--border2);
+  background:var(--surface);color:var(--muted);font-family:'Rajdhani',sans-serif;
+  font-size:.75rem;font-weight:600;cursor:pointer;letter-spacing:.08em;
+  transition:all .2s;text-transform:uppercase;
+}
+.btn-hdr:hover,.btn-hdr.active{border-color:var(--orange);color:var(--orange);background:rgba(255,107,43,.08)}
+.btn-hdr.active{background:rgba(255,107,43,.15)}
+
+/* ── NAV TABS ───── */
+.nav{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  overflow-x:auto;scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none}
+.nav-inner{
+  max-width:900px;margin:0 auto;
+  display:flex;gap:0;padding:0 20px;
+}
+.nav-tab{
+  padding:13px 20px;border:none;background:transparent;
+  color:var(--muted);font-family:'Rajdhani',sans-serif;
+  font-size:.82rem;font-weight:600;cursor:pointer;
+  letter-spacing:.1em;text-transform:uppercase;
+  border-bottom:2px solid transparent;
+  white-space:nowrap;transition:all .2s;
+}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.active{color:var(--orange);border-bottom-color:var(--orange)}
+
+/* ── MAIN ───────── */
+main{flex:1;padding:20px;max-width:900px;width:100%;margin:0 auto}
+
+/* ── PAGES ───────── */
+.page{display:none;animation:fadeUp .3s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse-green{0%,100%{box-shadow:0 0 0 0 rgba(57,255,20,.4)}50%{box-shadow:0 0 0 6px rgba(57,255,20,0)}}
+
+/* ── SECTION TITLE ─ */
+.sec-title{
+  font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.1em;
+  color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:10px;
+}
+.sec-title .accent{color:var(--orange)}
+.sec-sub{font-size:.78rem;color:var(--muted);margin-bottom:20px;letter-spacing:.05em}
+
+/* ── CARDS GRID ─── */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+
+/* ── DAY CARD ─────── */
+.day-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;cursor:pointer;
+  transition:all .25s;position:relative;
+}
+.day-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--orange) 0%,transparent 50%);
+  opacity:0;transition:opacity .3s;
+}
+.day-card:hover{transform:translateY(-3px);border-color:var(--orange);box-shadow:0 8px 30px rgba(255,107,43,.15)}
+.day-card:hover::before{opacity:.04}
+.day-header{
+  padding:16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+}
+.day-dot{
+  width:10px;height:10px;border-radius:50%;flex-shrink:0;
+}
+.day-name{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.08em}
+.day-focus{font-size:.7rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.day-body{padding:14px 16px}
+.day-tag{
+  display:inline-block;font-size:.65rem;padding:3px 9px;border-radius:99px;
+  margin:2px;letter-spacing:.06em;font-weight:600;text-transform:uppercase;
+}
+.tag-mantido{background:rgba(57,255,20,.12);color:var(--green);border:1px solid rgba(57,255,20,.2)}
+.tag-novo{background:rgba(0,229,255,.12);color:var(--cyan);border:1px solid rgba(0,229,255,.2)}
+.tag-original{background:rgba(255,215,0,.1);color:var(--yellow);border:1px solid rgba(255,215,0,.2)}
+.tag-musculacao{background:rgba(176,107,255,.12);color:var(--purple);border:1px solid rgba(176,107,255,.2)}
+.day-excount{font-size:.72rem;color:var(--muted);margin-top:10px}
+.day-level{
+  position:absolute;top:12px;right:12px;
+  font-size:.6rem;letter-spacing:.1em;padding:3px 8px;border-radius:99px;
+  text-transform:uppercase;font-weight:700;
+}
+.lv-avancado{background:rgba(255,51,85,.12);color:var(--red);border:1px solid rgba(255,51,85,.2)}
+.lv-original{background:rgba(255,215,0,.1);color:var(--yellow);border:1px solid rgba(255,215,0,.2)}
+.lv-iniciante{background:rgba(57,255,20,.1);color:var(--green);border:1px solid rgba(57,255,20,.2)}
+.lv-sabado{background:rgba(57,255,20,.1);color:var(--green);border:1px solid rgba(57,255,20,.2)}
+
+/* ── EXERCISE DETAIL MODAL ── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(9,11,16,.95);backdrop-filter:blur(10px);
+  overflow-y:auto;
+}
+.modal-overlay.open{display:flex;align-items:flex-start;justify-content:center;padding:20px}
+.modal-box{
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:16px;width:100%;max-width:680px;
+  overflow:hidden;animation:fadeUp .3s ease;
+}
+.modal-top{
+  background:linear-gradient(135deg,rgba(255,107,43,.15),rgba(9,11,16,0));
+  border-bottom:1px solid var(--border);
+  padding:20px 24px;display:flex;align-items:flex-start;gap:16px;
+}
+.modal-icon{font-size:2.5rem;flex-shrink:0}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.06em}
+.modal-sub{font-size:.78rem;color:var(--orange);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.modal-close{
+  margin-left:auto;width:36px;height:36px;border-radius:8px;
+  border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);font-size:1rem;cursor:pointer;
+  display:grid;place-items:center;flex-shrink:0;transition:all .2s;
+}
+.modal-close:hover{border-color:var(--red);color:var(--red)}
+.modal-body{padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.info-box{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:12px;text-align:center;
+}
+.info-box-val{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--orange);letter-spacing:.05em}
+.info-box-lbl{font-size:.65rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+
+.ex-section{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.ex-section-title{font-size:.7rem;color:var(--orange);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;font-weight:700}
+.ex-section p{font-size:.85rem;color:var(--text);line-height:1.7}
+.ex-section ul{padding-left:16px;font-size:.82rem;color:var(--text);line-height:2}
+.ex-section li{color:var(--muted)}
+.ex-section li span{color:var(--text)}
+
+.muscles-row{display:flex;flex-wrap:wrap;gap:6px}
+.muscle-tag{
+  font-size:.68rem;padding:4px 10px;border-radius:99px;
+  background:rgba(0,229,255,.1);color:var(--cyan);
+  border:1px solid rgba(0,229,255,.2);letter-spacing:.05em;
+}
+.muscle-tag.primary{background:rgba(255,107,43,.12);color:var(--orange);border-color:rgba(255,107,43,.25)}
+
+/* GIF PLACEHOLDER */
+.ex-visual{
+  background:linear-gradient(135deg,var(--card2),var(--surface));
+  border:1px solid var(--border2);border-radius:10px;
+  height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;color:var(--muted);font-size:.78rem;letter-spacing:.05em;
+  position:relative;overflow:hidden;
+}
+.ex-visual-icon{font-size:3rem;margin-bottom:4px}
+.ex-visual::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,107,43,.06),rgba(0,229,255,.04));
+}
+.ex-visual-steps{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+}
+.step-box{
+  background:var(--card2);border:1px solid var(--border2);border-radius:8px;
+  padding:10px;text-align:center;font-size:.72rem;
+}
+.step-num{
+  width:22px;height:22px;border-radius:50%;
+  background:rgba(255,107,43,.2);color:var(--orange);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.65rem;font-weight:700;margin-bottom:6px;
+}
+
+/* PROGRESS BAR */
+.prog-bar-wrap{background:var(--surface);border:1px solid var(--border);border-radius:99px;height:8px;overflow:hidden}
+.prog-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--orange),var(--orange2));transition:width .5s ease}
+
+/* ── CRONÓMETRO ─── */
+.timer-section{
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:16px;padding:28px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.timer-section::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 0%,rgba(255,107,43,.08),transparent 65%);
+}
+.timer-display{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:5rem;letter-spacing:.1em;
+  color:var(--text);line-height:1;
+  position:relative;
+}
+.timer-display.running{color:var(--green);text-shadow:0 0 30px rgba(57,255,20,.3)}
+.timer-display.resting{color:var(--cyan);text-shadow:0 0 30px rgba(0,229,255,.3)}
+.timer-label{
+  font-size:.7rem;color:var(--muted);letter-spacing:.15em;
+  text-transform:uppercase;margin-bottom:12px;
+}
+.timer-controls{display:flex;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+.btn-timer{
+  padding:12px 28px;border-radius:10px;font-family:'Rajdhani',sans-serif;
+  font-size:.9rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;border:none;
+}
+.btn-start{background:var(--green);color:#000}
+.btn-start:hover{box-shadow:0 0 20px rgba(57,255,20,.4);transform:translateY(-1px)}
+.btn-pause{background:var(--yellow);color:#000}
+.btn-pause:hover{box-shadow:0 0 20px rgba(255,215,0,.3)}
+.btn-reset{background:var(--surface);border:1px solid var(--border2);color:var(--muted)}
+.btn-reset:hover{border-color:var(--red);color:var(--red)}
+.btn-rest{background:var(--cyan);color:#000}
+.btn-rest:hover{box-shadow:0 0 20px rgba(0,229,255,.3)}
+
+.timer-presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.preset-btn{
+  padding:6px 14px;border-radius:99px;border:1px solid var(--border2);
+  background:var(--surface);color:var(--muted);font-family:'JetBrains Mono',monospace;
+  font-size:.72rem;cursor:pointer;transition:all .2s;
+}
+.preset-btn:hover,.preset-btn.sel{border-color:var(--orange);color:var(--orange);background:rgba(255,107,43,.1)}
+
+.timer-ring-wrap{position:relative;width:160px;height:160px;margin:0 auto 16px}
+.timer-ring-svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--border2);stroke-width:6}
+.ring-prog{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .95s linear}
+
+/* ── SKILLS TREE ── */
+.skills-intro{
+  background:linear-gradient(135deg,rgba(255,107,43,.1),rgba(0,229,255,.05));
+  border:1px solid rgba(255,107,43,.2);border-radius:12px;
+  padding:18px 20px;margin-bottom:24px;
+}
+.skills-intro p{font-size:.82rem;color:var(--text);line-height:1.7}
+
+.skill-node{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;margin-bottom:14px;
+  transition:all .25s;
+}
+.skill-node.locked{opacity:.5}
+.skill-node-header{
+  padding:16px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;
+}
+.skill-node-header:hover{background:rgba(255,107,43,.04)}
+.skill-icon{
+  width:46px;height:46px;border-radius:10px;
+  display:grid;place-items:center;font-size:1.5rem;flex-shrink:0;
+}
+.skill-icon.orange{background:rgba(255,107,43,.15);border:1px solid rgba(255,107,43,.2)}
+.skill-icon.cyan{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.2)}
+.skill-icon.purple{background:rgba(176,107,255,.12);border:1px solid rgba(176,107,255,.2)}
+.skill-icon.green{background:rgba(57,255,20,.1);border:1px solid rgba(57,255,20,.2)}
+.skill-icon.red{background:rgba(255,51,85,.1);border:1px solid rgba(255,51,85,.2)}
+.skill-name{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.06em}
+.skill-diff{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;margin-top:1px}
+.diff-1{color:#39ff14}.diff-2{color:#ffd700}.diff-3{color:#ff9a56}.diff-4{color:#ff6b2b}.diff-5{color:#ff3355}.diff-6{color:#b06bff}
+.skill-arrow{margin-left:auto;color:var(--muted);transition:transform .3s;font-size:.85rem}
+.skill-node.open .skill-arrow{transform:rotate(90deg)}
+
+.skill-body{
+  display:none;padding:0 18px 18px;
+  border-top:1px solid var(--border);
+}
+.skill-node.open .skill-body{display:block;animation:fadeUp .2s ease}
+
+.skill-desc{font-size:.82rem;color:var(--muted);line-height:1.7;margin-bottom:14px;padding-top:14px}
+
+.routine-day{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:12px 14px;margin-bottom:8px;
+}
+.routine-day-title{
+  font-size:.7rem;color:var(--orange);letter-spacing:.1em;
+  text-transform:uppercase;margin-bottom:8px;font-weight:700;
+}
+.routine-ex{
+  display:flex;align-items:center;gap:8px;
+  font-size:.8rem;padding:4px 0;border-bottom:1px solid var(--border);
+}
+.routine-ex:last-child{border-bottom:none}
+.routine-ex-num{
+  width:22px;height:22px;border-radius:6px;
+  background:rgba(255,107,43,.12);color:var(--orange);
+  display:grid;place-items:center;font-size:.65rem;font-weight:700;flex-shrink:0;
+}
+.routine-ex-name{flex:1;font-weight:600}
+.routine-ex-detail{font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+.unlock-bar{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:12px 14px;margin-top:10px;
+}
+.unlock-title{font-size:.68rem;color:var(--cyan);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+
+/* ── AQUECIMENTO ── */
+.warmup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.warmup-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px;
+  border-left:3px solid var(--orange);transition:all .2s;
+}
+.warmup-card:hover{background:var(--card2);transform:translateX(3px)}
+.warmup-name{font-weight:700;font-size:.9rem;margin-bottom:4px}
+.warmup-detail{font-size:.75rem;color:var(--muted)}
+.warmup-icon{font-size:1.4rem;margin-bottom:8px}
+
+/* ── TIPS / EVOLUÇÃO ── */
+.tip-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:18px;margin-bottom:12px;
+  border-left:3px solid;
+}
+.tip-title{font-weight:700;font-size:.95rem;margin-bottom:6px}
+.tip-body{font-size:.82rem;color:var(--muted);line-height:1.7}
+
+/* ── WEEKLY VIEW ── */
+.week-strip{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:24px;
+}
+.week-day{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:10px 6px;text-align:center;cursor:pointer;
+  transition:all .2s;
+}
+.week-day:hover{border-color:var(--orange)}
+.week-day.active{background:rgba(255,107,43,.12);border-color:var(--orange)}
+.week-day.rest{border-color:transparent;background:transparent;opacity:.4}
+.week-day-name{font-size:.6rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.week-day-dot{width:8px;height:8px;border-radius:50%;margin:6px auto;background:var(--border)}
+.week-day.active .week-day-dot{background:var(--orange);box-shadow:0 0 6px rgba(255,107,43,.5)}
+
+/* ── EXERCISE LIST ── */
+.ex-list-item{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px 16px;margin-bottom:8px;
+  display:flex;align-items:center;gap:14px;cursor:pointer;
+  transition:all .2s;
+}
+.ex-list-item:hover{border-color:var(--border2);background:var(--card2);transform:translateX(4px)}
+.ex-num{
+  width:32px;height:32px;border-radius:8px;
+  background:rgba(255,107,43,.12);border:1px solid rgba(255,107,43,.2);
+  color:var(--orange);font-family:'Bebas Neue',sans-serif;font-size:1rem;
+  display:grid;place-items:center;flex-shrink:0;
+}
+.ex-info{flex:1}
+.ex-name{font-weight:700;font-size:.95rem;letter-spacing:.02em}
+.ex-meta{font-size:.72rem;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.ex-badge-row{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.ex-chevron{color:var(--muted);font-size:.85rem;transition:transform .2s}
+.ex-list-item:hover .ex-chevron{transform:translateX(3px);color:var(--orange)}
+
+/* ── STATUS BADGES ── */
+.badge{
+  font-size:.58rem;padding:2px 7px;border-radius:99px;
+  font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+}
+.badge-mantido{background:rgba(57,255,20,.12);color:var(--green);border:1px solid rgba(57,255,20,.2)}
+.badge-novo{background:rgba(0,229,255,.12);color:var(--cyan);border:1px solid rgba(0,229,255,.2)}
+.badge-orig{background:rgba(255,215,0,.1);color:var(--yellow);border:1px solid rgba(255,215,0,.2)}
+.badge-musc{background:rgba(176,107,255,.12);color:var(--purple);border:1px solid rgba(176,107,255,.2)}
+.badge-adv{background:rgba(255,51,85,.12);color:var(--red);border:1px solid rgba(255,51,85,.2)}
+.badge-comp{background:rgba(255,107,43,.12);color:var(--orange);border:1px solid rgba(255,107,43,.2)}
+
+/* ── TOAST ───── */
+#toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(70px);
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:99px;padding:10px 22px;font-size:.8rem;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:9998;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .3s;
+  opacity:0;white-space:nowrap;pointer-events:none;
+}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .timer-display{font-size:3.8rem}
+  main{padding:14px}
+  .grid-2{grid-template-columns:1fr}
+  .week-strip{gap:4px}
+  .week-day{padding:8px 3px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="logo">CALIS</div>
+      <div class="logo-sub">Calistenia Completa</div>
+    </div>
+    <div class="header-right">
+      <div id="onlineIndicator" style="display:flex;align-items:center;gap:5px;font-size:.65rem;color:var(--muted);letter-spacing:.06em">
+        <span id="onlineDot" style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block"></span>
+        <span id="onlineLabel">Online</span>
+      </div>
+      <button id="installBtn" onclick="installApp()" style="display:none;align-items:center;gap:5px;padding:7px 13px;border-radius:8px;border:1px solid rgba(57,255,20,.3);background:rgba(57,255,20,.1);color:var(--green);font-family:'Rajdhani',sans-serif;font-size:.75rem;font-weight:700;cursor:pointer;letter-spacing:.06em;animation:pulse-green 2s infinite">⬇ Instalar</button>
+      <button class="btn-hdr" onclick="showModal('timerModal')">⏱ Timer</button>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-inner">
+    <button class="nav-tab active" onclick="showPage('treinos',this)">📅 Treinos</button>
+    <button class="nav-tab" onclick="showPage('skills',this)">🏆 Skills</button>
+    <button class="nav-tab" onclick="showPage('warmup',this)">🔥 Aquecimento</button>
+    <button class="nav-tab" onclick="showPage('evolucao',this)">📈 Evolução</button>
+    <button class="nav-tab" onclick="showPage('cronometro',this)">⏱ Cronómetro</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+<!-- ══════ PAGE: TREINOS ══════ -->
+<div class="page active" id="page-treinos">
+  <div class="sec-title">Plano <span class="accent">Semanal</span></div>
+  <div class="sec-sub">Toque num dia para ver os exercícios completos</div>
+
+  <div class="week-strip">
+    <div class="week-day active" onclick="selectWeekDay(0,this)"><div class="week-day-name">SEG</div><div class="week-day-dot"></div></div>
+    <div class="week-day" onclick="selectWeekDay(1,this)"><div class="week-day-name">TER</div><div class="week-day-dot"></div></div>
+    <div class="week-day" onclick="selectWeekDay(2,this)"><div class="week-day-name">QUA</div><div class="week-day-dot"></div></div>
+    <div class="week-day" onclick="selectWeekDay(3,this)"><div class="week-day-name">QUI</div><div class="week-day-dot"></div></div>
+    <div class="week-day" onclick="selectWeekDay(4,this)"><div class="week-day-name">SEX</div><div class="week-day-dot"></div></div>
+    <div class="week-day" onclick="selectWeekDay(5,this)"><div class="week-day-name">SÁB</div><div class="week-day-dot"></div></div>
+    <div class="week-day rest"><div class="week-day-name">DOM</div><div class="week-day-dot"></div></div>
+  </div>
+
+  <div id="dayExList"></div>
+</div>
+
+<!-- ══════ PAGE: SKILLS ══════ -->
+<div class="page" id="page-skills">
+  <div class="sec-title">Skills <span class="accent">Árvore</span></div>
+  <div class="sec-sub">Da base até ao nível elite — clica para ver a progressão</div>
+
+  <div class="skills-intro">
+    <p>🎯 Cada skill inclui uma <strong>rotina diária de 15–20 min</strong> com os exercícios preparatórios específicos. Segue a ordem sugerida — cada skill desbloqueia a próxima.</p>
+  </div>
+
+  <div id="skillsList"></div>
+</div>
+
+<!-- ══════ PAGE: AQUECIMENTO ══════ -->
+<div class="page" id="page-warmup">
+  <div class="sec-title">Aqueci<span class="accent">mento</span></div>
+  <div class="sec-sub">Sempre 10–15 min antes de treinar. Obrigatório para evitar lesões.</div>
+
+  <div class="warmup-grid" id="warmupGrid"></div>
+
+  <div style="margin-top:24px">
+    <div class="sec-title" style="font-size:1.2rem">Mobilidade <span class="accent">Articular</span></div>
+    <div class="sec-sub" style="margin-bottom:14px">Após o treino — 5 a 10 min</div>
+    <div class="warmup-grid" id="mobilityGrid"></div>
+  </div>
+</div>
+
+<!-- ══════ PAGE: EVOLUÇÃO ══════ -->
+<div class="page" id="page-evolucao">
+  <div class="sec-title">Como <span class="accent">Evoluir</span></div>
+  <div class="sec-sub">Princípios de progressão na calistenia</div>
+  <div id="tipsList"></div>
+</div>
+
+<!-- ══════ PAGE: CRONÓMETRO ══════ -->
+<div class="page" id="page-cronometro">
+  <div class="sec-title">Cronó<span class="accent">metro</span></div>
+  <div class="sec-sub">Controla o tempo de série e descanso</div>
+
+  <div class="timer-section" style="margin-bottom:20px">
+    <div class="timer-label" id="timerLabel">TEMPO DE SÉRIE</div>
+    <div class="timer-ring-wrap">
+      <svg class="timer-ring-svg" width="160" height="160">
+        <circle class="ring-bg" cx="80" cy="80" r="70"/>
+        <circle class="ring-prog" id="ringProg" cx="80" cy="80" r="70"
+          stroke="var(--orange)" stroke-dasharray="439.8" stroke-dashoffset="0"/>
+      </svg>
+      <div style="position:absolute;inset:0;display:grid;place-items:center">
+        <div class="timer-display" id="timerDisplay">00:00</div>
+      </div>
+    </div>
+    <div style="font-size:.72rem;color:var(--muted);margin-bottom:16px;font-family:'JetBrains Mono',monospace" id="timerMode">PARADO</div>
+
+    <div class="timer-presets">
+      <div class="preset-btn sel" onclick="setTimerDuration(30,this)">30s</div>
+      <div class="preset-btn" onclick="setTimerDuration(45,this)">45s</div>
+      <div class="preset-btn" onclick="setTimerDuration(60,this)">60s</div>
+      <div class="preset-btn" onclick="setTimerDuration(90,this)">90s</div>
+      <div class="preset-btn" onclick="setTimerDuration(120,this)">2min</div>
+      <div class="preset-btn" onclick="setTimerDuration(180,this)">3min</div>
+    </div>
+
+    <div class="timer-controls">
+      <button class="btn-timer btn-start" id="btnStart" onclick="timerStart()">▶ Iniciar</button>
+      <button class="btn-timer btn-pause" onclick="timerPause()">⏸ Pausa</button>
+      <button class="btn-timer btn-rest" onclick="startRest()">☕ Descanso</button>
+      <button class="btn-timer btn-reset" onclick="timerReset()">↺ Reset</button>
+    </div>
+  </div>
+
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px">
+    <div class="sec-title" style="font-size:1.1rem;margin-bottom:14px">Tempo de <span class="accent">Descanso</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
+      <div class="info-box"><div class="info-box-val">60–90s</div><div class="info-box-lbl">Hipertrofia (8–15 reps)</div></div>
+      <div class="info-box"><div class="info-box-val">2–3min</div><div class="info-box-lbl">Força (1–6 reps)</div></div>
+      <div class="info-box"><div class="info-box-val">30–60s</div><div class="info-box-lbl">Resistência (+15 reps)</div></div>
+      <div class="info-box"><div class="info-box-val">3–5min</div><div class="info-box-lbl">Skills estáticas</div></div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div><!-- /shell -->
+
+<!-- ══════ EXERCISE DETAIL MODAL ══════ -->
+<div class="modal-overlay" id="exModal">
+  <div class="modal-box" id="exModalBox"></div>
+</div>
+
+<!-- ══════ TIMER MODAL ══════ -->
+<div class="modal-overlay" id="timerModal">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-top">
+      <div class="modal-icon">⏱</div>
+      <div><div class="modal-title">Cronómetro Rápido</div><div class="modal-sub">Série em curso</div></div>
+      <button class="modal-close" onclick="closeModal('timerModal')">✕</button>
+    </div>
+    <div style="padding:24px;text-align:center">
+      <div class="timer-display" id="timerDisplay2" style="font-size:4rem;margin-bottom:16px">00:00</div>
+      <div class="timer-controls">
+        <button class="btn-timer btn-start" onclick="timerStart();closeModal('timerModal')">▶ Iniciar</button>
+        <button class="btn-timer btn-rest" onclick="startRest();closeModal('timerModal')">☕ Descanso</button>
+        <button class="btn-timer btn-reset" onclick="timerReset()">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ EDIT EXERCISE MODAL ══════ -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box" style="max-width:500px">
+    <div class="modal-top" style="background:linear-gradient(135deg,rgba(0,229,255,.1),rgba(9,11,16,0))">
+      <div class="modal-icon">✏️</div>
+      <div><div class="modal-title">Editar Exercício</div><div class="modal-sub" id="editModalSub">Personaliza como quiseres</div></div>
+      <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+    </div>
+    <div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px">
+
+      <div class="edit-field">
+        <label class="edit-label">Nome do exercício</label>
+        <input type="text" id="editName" class="edit-input" placeholder="Ex: Push-up..."/>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="edit-field">
+          <label class="edit-label">Séries</label>
+          <input type="text" id="editSets" class="edit-input" placeholder="Ex: 4"/>
+        </div>
+        <div class="edit-field">
+          <label class="edit-label">Reps / Tempo</label>
+          <input type="text" id="editReps" class="edit-input" placeholder="Ex: 8–12 ou 30s"/>
+        </div>
+      </div>
+
+      <div class="edit-field">
+        <label class="edit-label">Descanso</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px" id="restPresets">
+          <button class="preset-btn" onclick="setEditRest('30s',this)">30s</button>
+          <button class="preset-btn" onclick="setEditRest('45s',this)">45s</button>
+          <button class="preset-btn" onclick="setEditRest('60s',this)">60s</button>
+          <button class="preset-btn" onclick="setEditRest('90s',this)">90s</button>
+          <button class="preset-btn" onclick="setEditRest('2min',this)">2min</button>
+          <button class="preset-btn" onclick="setEditRest('3min',this)">3min</button>
+        </div>
+        <input type="text" id="editRest" class="edit-input" style="margin-top:8px" placeholder="Ou escreve aqui..."/>
+      </div>
+
+      <div class="edit-field">
+        <label class="edit-label">Foco / Descrição curta</label>
+        <input type="text" id="editFocus" class="edit-input" placeholder="Ex: Peito + tríceps"/>
+      </div>
+
+      <div class="edit-field">
+        <label class="edit-label">Notas pessoais</label>
+        <textarea id="editNotes" class="edit-input" rows="3" placeholder="Escreve aqui as tuas notas..."></textarea>
+      </div>
+
+      <div style="display:flex;gap:10px">
+        <button onclick="saveEditExercise()" style="flex:1;padding:13px;border-radius:10px;background:var(--cyan);border:none;color:#000;font-family:'Rajdhani',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;letter-spacing:.05em">✓ Guardar</button>
+        <button onclick="resetEditExercise()" style="padding:13px 16px;border-radius:10px;background:var(--surface);border:1px solid var(--border2);color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:.85rem;cursor:pointer">↺ Original</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<style>
+.edit-label{font-size:.68rem;color:var(--orange);letter-spacing:.1em;text-transform:uppercase;font-weight:700;display:block;margin-bottom:5px}
+.edit-input{width:100%;padding:11px 14px;background:var(--surface);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s;resize:vertical}
+.edit-input:focus{border-color:var(--cyan)}
+.edit-input::placeholder{color:var(--muted)}
+.edit-btn-small{padding:5px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--cyan);font-family:'Rajdhani',sans-serif;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.05em}
+.edit-btn-small:hover{background:rgba(0,229,255,.1);border-color:var(--cyan)}
+</style>
+
+<script>
+// ══════════════════════════════════════
+// DATA — TREINOS SEMANAIS
+// ══════════════════════════════════════
+const DAYS = [
+  {
+    name:'Segunda-Feira', color:'#ff6b2b', focus:'PEITO · OMBRO · TRÍCEPS', level:'Avançado',
+    time:'60–70 min', exercises:[
+      {name:'Archer Push-up',sets:'4',reps:'8 cada',rest:'90s',type:'mantido',
+       muscles:['Peitoral','Deltóide','Tríceps'],primary:['Peitoral'],
+       icon:'💪',focus:'Peito + estabilização lateral',
+       desc:'Extensão lateral de um braço enquanto o outro faz o push-up. Excelente para assimetria de força.',
+       steps:['Posição wide push-up','Desloca o peso para um lado','Braço estendido fica reto','Desce controlado','Sobe explosivo'],
+       cues:['Mantém o core contraído','Cotovelo para dentro','Rotação de ombro = lesão'],
+       progression:'Começa com 4 reps cada lado e aumenta 1 rep por semana'},
+      {name:'Parallel Bar Dips',sets:'4',reps:'8–10',rest:'90s',type:'mantido',
+       muscles:['Tríceps','Peitoral','Deltóide anterior'],primary:['Tríceps','Peitoral'],
+       icon:'🤸',focus:'Tríceps + peito inferior',
+       desc:'Mergulhos em barras paralelas. Inclina o corpo para frente para enfatizar o peito; corpo ereto para tríceps.',
+       steps:['Sobe para as barras','Desce até 90° cotovelo','Cotovelos ligeiramente abertos','Sobe até extensão completa','Pausa 1s no topo'],
+       cues:['Depressão escapular','Não desça além de 90°','Controla a descida 3s'],
+       progression:'Adiciona 2.5kg de lastro quando atingires 12 reps limpas'},
+      {name:'Diamond Push-up c/ Pausa 3s',sets:'4',reps:'8',rest:'60s',type:'mantido',
+       muscles:['Tríceps','Peitoral'],primary:['Tríceps'],
+       icon:'💎',focus:'Isolamento de tríceps',
+       desc:'Push-up com mãos em diamante e pausa de 3s na posição inferior para maximum TUT.',
+       steps:['Mãos em triângulo abaixo do peito','Desce 3s controlado','Pausa 3s em baixo','Sobe explosivo','Core rígido durante todo o mov.'],
+       cues:['Cotovelos colados ao corpo','Pausa elimina o elástico','Respira na subida'],
+       progression:'Aumenta a pausa para 4s → 5s → adiciona lastro'},
+      {name:'Pike Push-up Elevado',sets:'3',reps:'8–10',rest:'60s',type:'mantido',
+       muscles:['Deltóide','Trapézio','Tríceps'],primary:['Deltóide'],
+       icon:'🔺',focus:'Força de ombro (HSPU prep)',
+       desc:'Pike push-up com pés elevados para aumentar o ângulo e simular o handstand push-up.',
+       steps:['Pés em superfície elevada','Ancas para cima (V invertido)','Cabeça vai ao chão','Empurra para cima','Ancas altas durante todo o mov.'],
+       cues:['Quanto mais elevados os pés = mais deltóide','Olha para as mãos','Cotovelos 45° para fora'],
+       progression:'Pike → Pike elevado → HSPU assistido → HSPU'},
+      {name:'Decline Push-up Lento 3s',sets:'4',reps:'8',rest:'60s',type:'mantido',
+       muscles:['Peitoral superior','Deltóide','Tríceps'],primary:['Peitoral superior'],
+       icon:'📐',focus:'Peito superior',
+       desc:'Push-up declinado com descida de 3 segundos para ativar mais fibras musculares.',
+       steps:['Pés elevados','Corpo em linha diagonal','Desce 3s controlado','Toca o peito no chão','Sobe normal'],
+       cues:['Ombros para trás','Não deixa os quadris subir','Visão 45° à frente'],
+       progression:'Aumenta descida para 4s → adiciona pausa inferior'},
+      {name:'Chin-up Lento (3–1)',sets:'4',reps:'5–6',rest:'2min',type:'mantido',
+       muscles:['Biceps','Grande dorsal','Bíceps braquial'],primary:['Grande dorsal','Bíceps'],
+       icon:'🏋️',focus:'Bíceps + costas (supinação)',
+       desc:'Chin-up com subida em 1s e descida excêntrica de 3s. Supinação = maior ativação do bíceps.',
+       steps:['Pegada supinada ombros distância','Sobe em 1s explosivo','Pausa 1s no topo (queixo acima)','Desce 3s controlado','Extensão completa em baixo'],
+       cues:['Não balança o corpo','Depressão escapular na subida','Extensão total em baixo'],
+       progression:'Aumenta descida: 3s → 4s → 5s → adiciona lastro'},
+    ]
+  },
+  {
+    name:'Terça-Feira', color:'#ffd700', focus:'CORE · ABDOMINAL COMPLETO', level:'Avançado',
+    time:'45–55 min', exercises:[
+      {name:'Hollow Body Rock',sets:'4',reps:'40s',rest:'30s',type:'mantido',
+       muscles:['Reto abdominal','Transverso','Hip flexors'],primary:['Core anterior'],
+       icon:'🌙',focus:'Core total + ativação hollow',
+       desc:'Posição fundamental da ginástica. Prepara para todas as skills estáticas (planche, L-sit, etc).',
+       steps:['Deita de costas','Pernas estendidas 30° do chão','Braços acima da cabeça','Região lombar COLADA ao chão','Balança suavemente frente/trás'],
+       cues:['Lombar NÃO levanta do chão — crítico','Queixo para o peito','Respira normalmente'],
+       progression:'Hollow hold → Hollow rock → com balão/peso'},
+      {name:'V-Up',sets:'4',reps:'12–15',rest:'45s',type:'mantido',
+       muscles:['Reto abdominal','Hip flexors','Core'],primary:['Reto abdominal'],
+       icon:'✌️',focus:'Core completo — versão acessível do L-sit',
+       desc:'Deitado, sobe braços e pernas ao mesmo tempo formando um V. Exercício acessível que trabalha o core completo de forma dinâmica.',
+       steps:['Deita de costas com braços acima da cabeça','Inspira preparando o core','Expira e sobe braços e pernas juntos','Toca nos pés no topo (ou tenta)','Desce controlado sem tocar o chão'],
+       cues:['Não usa impulso — contrai o core','Pernas retas = mais difícil','Desce devagar para mais tensão'],
+       progression:'V-up dobrado → V-up completo → V-up com peso → tuck-up em barra'},
+      {name:'Bicycle Crunch Lento',sets:'3',reps:'20 reps',rest:'45s',type:'mantido',
+       muscles:['Oblíquos','Reto abdominal','Hip flexors'],primary:['Oblíquos'],
+       icon:'🚴',focus:'Oblíquos + rotação',
+       desc:'Bicycle crunch com controle total, sem impulso. Rotação torácica máxima em cada rep.',
+       steps:['Deitado de costas','Mãos atrás da cabeça','Joelho ao peito + rotação oposta','Perna contrária estendida','Alterna lado a lado lentamente'],
+       cues:['NÃO puxa o pescoço','Rotação do torso não da cabeça','2s por lado'],
+       progression:'Lento → com pausa → pernas mais estendidas'},
+      {name:'Side Plank c/ Rotação de Quadril',sets:'3',reps:'10 cada',rest:'45s',type:'mantido',
+       muscles:['Oblíquos','Quadrado lombar','Glúteo médio'],primary:['Oblíquos laterais'],
+       icon:'⬡',focus:'Força lateral + estabilidade',
+       desc:'Side plank com dip do quadril ao chão e subida. Trabalha oblíquos e estabilidade lateral.',
+       steps:['Side plank em antebraço','Corpo em linha','Desce o quadril ao chão','Sobe explosivo','Pausa no topo 1s'],
+       cues:['Pé sobre pé (ou a frente)','Quadril não vai para trás','Core ativado durante todo'],
+       progression:'Side plank estático → com dip → pé elevado'},
+      {name:'Dead Bug',sets:'3',reps:'10 cada lado',rest:'45s',type:'mantido',
+       muscles:['Transverso abdominal','Core profundo','Hip flexors'],primary:['Core profundo'],
+       icon:'🐛',focus:'Estabilidade lombar — core anti-extensão',
+       desc:'Deitado de costas, braços ao teto, joelhos a 90°. Desce o braço e perna opostos alternando. Exercício acessível e extremamente eficaz para o core profundo.',
+       steps:['Deita de costas, braços ao teto','Joelhos a 90° no ar','Lombar COLADA ao chão — sempre','Desce braço direito + perna esquerda','Volta ao centro e repete no outro lado'],
+       cues:['Lombar nunca sai do chão — regra absoluta','Expira ao descer','Movimento lento e controlado'],
+       progression:'Com joelhos dobrados → pernas semi-estendidas → pernas completamente retas'},
+      {name:'Wall Handstand Hold',sets:'4',reps:'20–30s',rest:'60s',type:'mantido',
+       muscles:['Deltóide','Core','Trapézio','Antebraços'],primary:['Deltóide','Core'],
+       icon:'🤸',focus:'Força invertida + equilíbrio',
+       desc:'Handstand contra a parede para construir a força de ombro e acostumar o corpo à posição invertida.',
+       steps:['Mãos 15cm da parede','Sobe com um chute','Pés na parede','Corpo em linha perfeita','Empurra o chão com os dedos'],
+       cues:['Dedos esparramados','Olha para as mãos','Core e glúteos contraídos'],
+       progression:'30s → 45s → 60s → afasta da parede → freestanding'},
+    ]
+  },
+  {
+    name:'Quarta-Feira', color:'#00e5ff', focus:'PERNAS · GLÚTEOS · PANTURRILHAS', level:'Avançado',
+    time:'55–65 min', exercises:[
+      {name:'Bulgarian Split Squat Lento (4s desci.)',sets:'4',reps:'8–10 cada',rest:'90s',type:'mantido',
+       muscles:['Quadríceps','Glúteo','Isquiotibiais'],primary:['Quadríceps','Glúteo'],
+       icon:'🦵',focus:'Unilateral de pernas + glúteo',
+       desc:'Split squat búlgaro com descida de 4s. Excelente para hipertrofia e simetria entre as pernas.',
+       steps:['Pé traseiro em superfície elevada','Pé da frente 60cm à frente','Desce 4s controlado','Joelho não passa a ponta do pé','Sobe empurrando o calcanhar'],
+       cues:['Tronco ligeiramente inclinado = mais glúteo','Joelho traseiro não toca o chão','Pausa 1s em baixo'],
+       progression:'Sem peso → halteres → barra → adiciona pausa'},
+      {name:'Nordic Curl',sets:'3',reps:'5–8',rest:'2min',type:'novo',
+       muscles:['Isquiotibiais','Glúteo','Core'],primary:['Isquiotibiais'],
+       icon:'🦶',focus:'Isquiotibiais excêntrico — lesão prevention',
+       desc:'NOVO: Substituiu exercício de calistenia. Excêntrico de isquiotibiais — reduz lesões em 51%. Essencial para culturistas.',
+       steps:['Prende os pés sob banco/parceiro','Joelhos no chão','Desce o corpo para frente como uma prancha','Usa as mãos para amortecer','Sobe com a força dos isquiotibiais'],
+       cues:['Desce o mais lento possível (3–5s)','Core rígido','Não deixa as ancas flexionarem'],
+       progression:'Assistido (banda) → negativo puro → nordic completo'},
+      {name:'Hip Thrust Single Leg com Pausa 3s',sets:'4',reps:'10 cada',rest:'60s',type:'mantido',
+       muscles:['Glúteo máximo','Isquiotibiais','Core'],primary:['Glúteo máximo'],
+       icon:'🍑',focus:'Glúteo unilateral máxima contração',
+       desc:'Hip thrust num pé só com pausa de 3s no topo para máxima ativação do glúteo.',
+       steps:['Costas no banco','Uma perna no ar','Pé da frente no chão','Sobe até extensão de quadril','Pausa 3s contraindo o glúteo'],
+       cues:['Mento para o peito','Não arqueia a lombar','Joelho da frente a 90°'],
+       progression:'Bilateral → unilateral → com lastro no colo'},
+      {name:'Single Leg Calf Raise no Degrau',sets:'4',reps:'15–20 cada',rest:'60s',type:'mantido',
+       muscles:['Gastrocnêmio','Sóleo','Tibial'],primary:['Panturrilha'],
+       icon:'👣',focus:'Panturrilha completa + amplitude total',
+       desc:'Calf raise unilateral no degrau para amplitude completa. Essencial para panturrilhas estéticas.',
+       steps:['Antepé no degrau','Calcânhar suspenso no ar','Desce ao máximo (3s)','Sobe ao máximo em ponta','Pausa 1s no topo'],
+       cues:['Descida máxima para amplitude total','Pé de apoio dobrado','Controlado a subir E a descer'],
+       progression:'Bilateral → unilateral → unilateral + lastro'},
+      {name:'Superman Hold com Braços Estendidos',sets:'3',reps:'15–30s',rest:'45s',type:'mantido',
+       muscles:['Eretores espinhais','Glúteo','Isquiotibiais','Trapézio'],primary:['Cadeia posterior'],
+       icon:'🦸',focus:'Cadeia posterior completa',
+       desc:'Deitado de bruços, levanta braços e pernas simultaneamente. Fortalece toda a cadeia posterior.',
+       steps:['Deitado de bruços','Braços estendidos à frente','Levanta braços E pernas juntos','Mantém a posição','Desce controlado'],
+       cues:['Glúteo contraído','Olha para baixo (não eleva o pescoço)','Respira normalmente'],
+       progression:'Hold 15s → 30s → alternado (Superman crawl)'},
+      {name:'Pistol Squat Assistido',sets:'3',reps:'5–6 cada',rest:'90s',type:'novo',
+       muscles:['Quadríceps','Glúteo','Tibial anterior','Equilibrio'],primary:['Quadríceps'],
+       icon:'🔫',focus:'Força unilateral TOTAL + culturismo pernas',
+       desc:'NOVO: Substituiu exercício de calistenia. Pistol squat assistido — o rei dos exercícios de perna com peso corporal. Ideal para culturistas que querem pernas enormes.',
+       steps:['Agarra apoio com uma mão','Um pé no chão','Outra perna estendida à frente','Desce até anca abaixo do joelho','Sobe explosivo mantendo a perna no ar'],
+       cues:['Calcanhar no chão','Joelho sobre o pé (não para dentro)','Perna livre paralela ao chão'],
+       progression:'Assistido → box pistol → pistol completo → com mochila'},
+    ]
+  },
+  {
+    name:'Quinta-Feira', color:'#b06bff', focus:'PULL · COSTAS · BICEPS', level:'Original',
+    time:'60–70 min', exercises:[
+      {name:'Scapular Pull-up',sets:'3',reps:'10–12',rest:'60s',type:'original',
+       muscles:['Serrátil','Trapézio inferior','Grande dorsal'],primary:['Escápula'],
+       icon:'🦅',focus:'Ativação e controle escapular',
+       desc:'Sem dobrar os cotovelos — só movimento escapular. Fundamental para saúde do ombro e base de todas as pulls.',
+       steps:['Pendurado na barra pegada pronada','Braços completamente estendidos','Puxa as escápulas para baixo','Sobe 5–8cm SEM dobrar cotovelos','Desce controlado'],
+       cues:['Ombros longe das orelhas','Movimento pequeno mas intenso','Base de pull-ups e muscle-ups'],
+       progression:'Scapular pull → negative pull-up → pull-up completo'},
+      {name:'Wide Pull-up',sets:'4',reps:'6–8',rest:'2min',type:'original',
+       muscles:['Grande dorsal','Biceps','Rombóides','Infra-espinhoso'],primary:['Grande dorsal'],
+       icon:'🦁',focus:'Grande dorsal — largura de costas',
+       desc:'Pull-up com pegada larga para maximizar a ativação do grande dorsal e criar largura de costas.',
+       steps:['Pegada pronada bem larga','Desce até extensão completa','Puxa cotovelos para baixo e para dentro','Sobe até queixo acima da barra','Desce 3s'],
+       cues:['Cotovelos para as ancas (não para trás)','Depressão escapular antes de puxar','Não balança'],
+       progression:'Assistido → negativo 5s → completo → lastro'},
+      {name:'Australian Pull-up',sets:'4',reps:'12–15',rest:'75s',type:'original',
+       muscles:['Grande dorsal','Biceps','Rombóides','Core'],primary:['Grande dorsal'],
+       icon:'🇦🇺',focus:'Costas - volume de hipertrofia',
+       desc:'Body row horizontal — excelente para volume de costas e preparação para pull-ups pesados.',
+       steps:['Barra baixa ou anéis','Corpo em linha diagonal','Pés no chão (joelhos dobrados = mais fácil)','Puxa o peito à barra','Desce controlado'],
+       cues:['Cotovelos 45° do corpo','Core rígido','Quanto mais horizontal = mais difícil'],
+       progression:'Joelhos dobrados → pernas retas → pés elevados → lastro'},
+      {name:'Chin-up Lento (3–1)',sets:'4',reps:'5–7',rest:'2min',type:'original',
+       muscles:['Bíceps','Grande dorsal','Braquiorradial'],primary:['Bíceps','Grande dorsal'],
+       icon:'💪',focus:'Bíceps + pico muscular',
+       desc:'Chin-up supinado com descida excêntrica de 3s para máxima hipertrofia de bíceps.',
+       steps:['Pegada supinada ombros distância','Sobe explosivo (1s)','Pausa no topo 1s','Desce 3s controlado','Extensão completa'],
+       cues:['Cotovelos na frente do corpo','Puxar para a clavícula','Não inclina o corpo para trás'],
+       progression:'3s → 4s → 5s excêntrico → adiciona lastro 5kg'},
+      {name:'Dead Hang na Barra',sets:'4',reps:'20–40s',rest:'60s',type:'original',
+       muscles:['Antebraços','Grande dorsal','Ombro','Coluna (descompressão)'],primary:['Força de grip'],
+       icon:'🏔️',focus:'Grip strength + descompressão',
+       desc:'Pendurado na barra com extensão total. Reconstrói força de agarre e descomprime a coluna.',
+       steps:['Sobe à barra','Pegada pronada','Deixa o corpo esticar completamente','Mantém a posição','Respiração diafragmática'],
+       cues:['Ombros longe das orelhas','Relaxa a lombar','Essencial para saúde articular'],
+       progression:'20s → 30s → 1min → thick bar → dois dedos'},
+      {name:'Hanging Knee Raise',sets:'3',reps:'10–15',rest:'60s',type:'original',
+       muscles:['Hip flexors','Reto abdominal','Core'],primary:['Hip flexors','Core'],
+       icon:'🦵',focus:'Core funcional em suspensão',
+       desc:'Pendurado na barra, sobe os joelhos ao peito. Prepara para L-sit, toes-to-bar e front lever.',
+       steps:['Pendurado na barra','Sem balanço','Sobe os joelhos ao peito contraindo o core','Pausa 1s no topo','Desce controlado'],
+       cues:['SEM balanço','Usa o core NÃO o impulso','Progride para pernas retas (toes-to-bar)'],
+       progression:'Knee raise → L-hang → Toes-to-bar → Windshield wiper'},
+    ]
+  },
+  {
+    name:'Sabado — Mobilidade',color:'#39ff14',focus:'MOBILIDADE · FLEXIBILIDADE · RECUPERACAO',level:'Iniciante',
+    time:'30–40 min', exercises:[
+      {name:'Cat-Cow (Gato-Vaca)',sets:'3',reps:'10 respiracoes',rest:'0s',type:'mantido',
+       muscles:['Coluna','Eretores','Reto abdominal'],primary:['Mobilidade espinhal'],
+       icon:'🐱',focus:'Mobilidade da coluna — ideal para iniciar',
+       desc:'De quatro apoios, alterna entre arquear e arredondar a coluna acompanhando a respiracao. Um dos melhores exercicios de mobilidade para iniciantes.',
+       steps:['De quatro apoios — maos sob ombros, joelhos sob ancas','Inspira: desce a barriga, levanta o pescoco (posicao vaca)','Expira: arredonda as costas, queixo ao peito (posicao gato)','Faz o movimento fluido e continuo','Sente cada vertebra mover'],
+       cues:['Movimento guiado pela respiracao','Sem pressa — mobilidade nao tem pressa','Faz como aquecimento OU como treino de mobilidade'],
+       progression:'10 respiracoes → 15 → adiciona rotacao lateral'},
+      {name:'Hip 90/90 Stretch',sets:'2',reps:'60s cada lado',rest:'15s',type:'mantido',
+       muscles:['Piriforme','Rotadores externos','Psoas'],primary:['Rotadores do quadril'],
+       icon:'🧘',focus:'Rotacao interna e externa do quadril',
+       desc:'Sentado no chao com as pernas formando dois angulos de 90 graus. Excelente para abertura do quadril e prevencao de lesoes.',
+       steps:['Senta no chao com uma perna dobrada a 90 graus a frente','Outra perna dobrada a 90 graus ao lado','Inclina o tronco sobre a perna da frente','Mantem 30–60s sentindo o alongamento','Troca de lado'],
+       cues:['Coluna ereta ao inclinar','Sem dor — sensacao de tensao esta bem','Usa as maos no chao para apoio'],
+       progression:'Estatico → adiciona rotacao de tronco → inclina mais profundo'},
+      {name:'Thoracic Rotation',sets:'3',reps:'10 cada lado',rest:'15s',type:'mantido',
+       muscles:['Torax','Romboides','Obliquos'],primary:['Mobilidade toracica'],
+       icon:'🔄',focus:'Rotacao toracica — previne dor nas costas',
+       desc:'Deitado de lado com joelhos dobrados a 90 graus, abre o braco superior para o lado oposto. Essencial para saude da coluna toracica.',
+       steps:['Deita de lado, joelhos dobrados a 90 graus','Braco de baixo estendido a frente','Abre o braco de cima para o outro lado lentamente','Deixa o ombro tocar (ou quase) o chao','Volta controlado e repete'],
+       cues:['Os joelhos ficam juntos — nao separa','Olha para a mao que se move','Expira ao abrir'],
+       progression:'Amplitude pequena → amplitude total → com respiracao profunda'},
+      {name:'Shoulder Dislocations (vara ou toalha)',sets:'3',reps:'12',rest:'20s',type:'mantido',
+       muscles:['Deltoides','Manguito rotador','Peitoral'],primary:['Mobilidade de ombro'],
+       icon:'🏏',focus:'Mobilidade completa do ombro — essencial para push',
+       desc:'Com uma vara ou toalha enrolada, faz circulos completos com os bracos passando por cima da cabeca. Melhora drasticamente a mobilidade do ombro.',
+       steps:['Segura a vara com pegada bem larga','Bracos retos durante todo o movimento','Passa a vara por cima da cabeca ate atras','Volta pelo mesmo caminho','Vai aproximando as maos conforme a mobilidade melhora'],
+       cues:['Nunca dobra os cotovelos','Se sentir dor — alarga a pegada','Movimento lento — 3s de ida 3s de volta'],
+       progression:'Pegada muito larga → vai aproximando → banda elastica → barra'},
+      {name:'Pigeon Pose (Pombo)',sets:'2',reps:'90s cada lado',rest:'15s',type:'mantido',
+       muscles:['Piriforme','Gluteo','Rotadores externos','Flexores do quadril'],primary:['Gluteo','Piriforme'],
+       icon:'🕊️',focus:'Abertura de quadril profunda',
+       desc:'Um dos alongamentos mais eficazes para o quadril. Estica o gluteo e piriforme que ficam encurtados com muito treino de pernas.',
+       steps:['Comeca de quatro apoios','Traz o joelho direito para a frente entre as maos','Pe esquerdo escorrega para tras — perna reta','Desce os quadris ao chao','Inclina o tronco para a frente se conseguires'],
+       cues:['Quadril fica no chao — nao levanta um lado','Usa um cobertor se o quadril nao chegar ao chao','Respira fundo — relaxa na expiracao'],
+       progression:'Com apoio nas maos → tronco no chao → adiciona rotacao'},
+      {name:'Dead Hang na Barra (mobilidade)',sets:'3',reps:'30s',rest:'30s',type:'mantido',
+       muscles:['Coluna','Grande dorsal','Ombros','Antebracos'],primary:['Descompressao espinhal'],
+       icon:'🏔️',focus:'Descompressao da coluna + mobilidade de ombro',
+       desc:'Simplesmente pendurado na barra deixando o peso do corpo esticar a coluna. Ideal para recuperacao e mobilidade ativa.',
+       steps:['Sobe a barra com pegada pronada','Deixa o corpo pender completamente','Relaxa os ombros — deixa-os subir','Respira fundo e relaxa a lombar','Mantem a posicao sem forcas'],
+       cues:['Nao ativa o core — e para relaxar','Ombros sobem — e assim que deve ser','Faz apos qualquer treino de costas'],
+       progression:'30s → 45s → 60s → alterna pegada'},
+    ]
+  },
+  {
+    name:'Sexta-Feira', color:'#ff3355', focus:'PUSH · AVANÇADO · CORE', level:'Avançado',
+    time:'60–70 min', exercises:[
+      {name:'Pseudo Planche Push-up',sets:'4',reps:'8',rest:'90s',type:'mantido',
+       muscles:['Peitoral','Deltóide anterior','Tríceps','Serrátil'],primary:['Deltóide anterior','Peitoral'],
+       icon:'🤸',focus:'Planche prep — força de ombro avançada',
+       desc:'Push-up com mãos apontando para trás e peso deslocado para a frente. Base para a planche.',
+       steps:['Mãos ao nível das ancas, dedos para trás','Inclina o corpo para a frente (linha diagonal)','Cotovelos colados ao corpo','Desce controlado','Sobe mantendo inclinação'],
+       cues:['Quanto mais inclinado = mais difícil','Escápulas protaídas','Base obrigatória para planche'],
+       progression:'45° → 60° → 75° → mãos no chão → tuck planche'},
+      {name:'Parallel Bar Dips',sets:'4',reps:'8–12',rest:'90s',type:'mantido',
+       muscles:['Tríceps','Peitoral','Deltóide'],primary:['Tríceps','Peitoral'],
+       icon:'🤸',focus:'Tríceps + peito inferior — volume',
+       desc:'Segunda sessão de dips na semana para volume extra de push.',
+       steps:['Barras paralelas','Sobe à posição inicial','Desce controlado 3s','90° de cotovelo','Sobe até extensão completa'],
+       cues:['Inclina para frente = peito','Corpo ereto = tríceps','NÃO desce além de 90°'],
+       progression:'Corpo peso → lastro 5kg → lastro 10kg'},
+      {name:'Archer Pull-up',sets:'3',reps:'5–6 cada',rest:'2min',type:'mantido',
+       muscles:['Grande dorsal','Bíceps','Rombóides'],primary:['Grande dorsal'],
+       icon:'🏹',focus:'Unilateral de costas — one arm pull prep',
+       desc:'Pull-up com um braço a puxar e o outro estendido. Preparação para o one arm pull-up.',
+       steps:['Pegada larga','Puxa para um lado mantendo o outro estendido','Queixo sobe ao lado do braço que puxa','Desce controlado','Alterna o lado'],
+       cues:['Braço estendido relaxado (não puxar)','Escápulas ativas','Progressão: one arm pull-up'],
+       progression:'Wide pull-up → Archer → Assisted one arm → One arm'},
+      {name:'Diamond Push-up com Drop Set',sets:'3',reps:'até falha',rest:'60s',type:'mantido',
+       muscles:['Tríceps','Peitoral'],primary:['Tríceps'],
+       icon:'💎',focus:'Falha muscular — volume de tríceps',
+       desc:'Diamond push-up até falha, depois imediatamente wide push-up até falha novamente.',
+       steps:['Diamond push-up máximo de reps','SEM descanso — larga as mãos','Posição wide push-up','Máximo de reps novamente','Isso é 1 série'],
+       cues:['Drop set = máxima fadiga','Excelente para hipertrofia','Mantém forma correta mesmo em fadiga'],
+       progression:'Drop 1 tipo → Drop 2 tipos → Drop 3 tipos'},
+      {name:'Pike Push-up Elevado',sets:'3',reps:'8–10',rest:'60s',type:'mantido',
+       muscles:['Deltóide','Trapézio','Tríceps'],primary:['Deltóide'],
+       icon:'🔺',focus:'HSPU prep — ombros verticais',
+       desc:'Segunda sessão de pike push-up elevado na semana para acelerar progressão para HSPU.',
+       steps:['Pés elevados','V invertido com ancas altas','Cabeça ao chão','Empurra verticalmente','Ancas não descem'],
+       cues:['Pés mais altos = mais deltóide','Movimento vertical NÃO diagonal','Preparação para HSPU'],
+       progression:'Pés 40cm → 60cm → 80cm → HSPU'},
+      {name:'Plank (180 total)',sets:'2',reps:'2×90s',rest:'60s',type:'mantido',
+       muscles:['Core completo','Transverso abdominal','Glúteo','Deltóide'],primary:['Core'],
+       icon:'🏗️',focus:'Core anti-extensão — base de todas skills',
+       desc:'Prancha frontal total de 3min. O core forte é pré-requisito para TODAS as skills de calistenia.',
+       steps:['Antebraços no chão','Corpo em linha perfeita','Core contraído','Respira normalmente','Mantém a posição'],
+       cues:['NÃO arque a lombar','NÃO levanta as ancas','Visão 45° à frente'],
+       progression:'60s → 90s → 2min → adiciona peso nas costas'},
+    ]
+  },
+];
+
+// ══════════════════════════════════════
+// DATA — SKILLS ÁRVORE
+// ══════════════════════════════════════
+const SKILLS = [
+  {
+    name:'L-Sit', icon:'🪑', iconClass:'orange', diff:2, diffLabel:'Nível 2 — Intermédio',
+    desc:'A primeira skill estática fundamental. Pernas paralelas ao chão suspenso. Pré-requisito para todas as outras skills de core.',
+    routine:[
+      {day:'Dia 1 & 3 & 5 (15–20 min)',exercises:[
+        {num:1,name:'Tuck Hold (pés dobrados)',detail:'5×15s · descanso 30s'},
+        {num:2,name:'One leg extended',detail:'4×10s cada · descanso 30s'},
+        {num:3,name:'Pike stretch',detail:'3×30s · sem descanso'},
+        {num:4,name:'Hip flexor compression',detail:'3×15s · descanso 20s'},
+        {num:5,name:'Straight leg raise pendurado',detail:'3×10 · descanso 45s'},
+      ]}
+    ],
+    unlock:'Consegues 10s de L-sit completo. Próximo: Manna & Front Lever Tuck'
+  },
+  {
+    name:'Front Lever', icon:'🎿', iconClass:'cyan', diff:4, diffLabel:'Nível 4 — Avançado',
+    desc:'Corpo horizontal suspenso na barra, de costas para o chão. Requer força extrema de core e grande dorsal.',
+    routine:[
+      {day:'Dia 1 & 3 & 5 (15–20 min)',exercises:[
+        {num:1,name:'Tuck Front Lever Hold',detail:'5×10s · descanso 60s'},
+        {num:2,name:'Straddle Front Lever',detail:'4×8s · descanso 60s'},
+        {num:3,name:'Front Lever Pull-up (tuck)',detail:'3×5 · descanso 90s'},
+        {num:4,name:'Skin the Cat',detail:'4×5 reps · descanso 60s'},
+        {num:5,name:'Dragon Flag negativo',detail:'3×5 · descanso 90s'},
+      ]}
+    ],
+    unlock:'10s Front Lever completo. Próximo: Back Lever & One Arm Chin-up'
+  },
+  {
+    name:'Back Lever', icon:'🔄', iconClass:'purple', diff:3, diffLabel:'Nível 3 — Intermédio Avançado',
+    desc:'Corpo horizontal suspenso de frente para o chão. Mais acessível que o front lever mas ainda muito impressionante.',
+    routine:[
+      {day:'Dia 2 & 4 (15–20 min)',exercises:[
+        {num:1,name:'Skin the Cat',detail:'5×5 reps · descanso 60s'},
+        {num:2,name:'German Hang',detail:'4×15s · descanso 45s'},
+        {num:3,name:'Tuck Back Lever',detail:'4×8s · descanso 60s'},
+        {num:4,name:'Straddle Back Lever',detail:'3×6s · descanso 60s'},
+        {num:5,name:'Back lever negativo completo',detail:'3×4 · descanso 90s'},
+      ]}
+    ],
+    unlock:'8s Back Lever completo. Próximo: Planche & One Arm Pull-up'
+  },
+  {
+    name:'Planche', icon:'✈️', iconClass:'red', diff:5, diffLabel:'Nível 5 — Elite',
+    desc:'A skill mais difícil do push. Corpo horizontal suspenso só com os braços, de frente para o chão. Anos de trabalho.',
+    routine:[
+      {day:'Dia 1 & 3 & 5 (20 min)',exercises:[
+        {num:1,name:'Pseudo Planche Push-up',detail:'4×8 · descanso 90s'},
+        {num:2,name:'Tuck Planche Hold',detail:'5×8s · descanso 60s'},
+        {num:3,name:'Advanced Tuck Planche',detail:'4×6s · descanso 60s'},
+        {num:4,name:'Straddle Planche Hold',detail:'3×5s · descanso 90s'},
+        {num:5,name:'Planche lean isométrico',detail:'3×20s · descanso 60s'},
+      ]}
+    ],
+    unlock:'5s Planche completo. O nível máximo de calistenia push.'
+  },
+  {
+    name:'Handstand (HSPU)', icon:'🤸', iconClass:'green', diff:3, diffLabel:'Nível 3 — Intermédio Avançado',
+    desc:'Handstand estático livre + Handstand Push-up. Força vertical de ombro e equilíbrio.',
+    routine:[
+      {day:'Diário — 15 min',exercises:[
+        {num:1,name:'Wall Handstand Hold',detail:'4×30s · descanso 60s'},
+        {num:2,name:'Pike Push-up elevado',detail:'4×8 · descanso 60s'},
+        {num:3,name:'Kick-up drill (tentativas)',detail:'10 tentativas · descanso 20s'},
+        {num:4,name:'Freestanding attempts',detail:'5min de prática livre'},
+        {num:5,name:'HSPU assistido (banda)',detail:'3×5 · descanso 90s'},
+      ]}
+    ],
+    unlock:'HSPU livre + 60s freestanding handstand. Próximo: HSPU com uma mão'
+  },
+  {
+    name:'One Arm Pull-up', icon:'🦾', iconClass:'orange', diff:6, diffLabel:'Nível 6 — Super Elite',
+    desc:'O graal do pull. Um braço só. Anos de construção de força. Requer Archer pull-up e chin-up com +20kg de lastro.',
+    routine:[
+      {day:'Dia 1 & 4 (20 min)',exercises:[
+        {num:1,name:'Archer Pull-up',detail:'4×5 cada · descanso 2min'},
+        {num:2,name:'Chin-up lastro 15kg',detail:'3×5 · descanso 3min'},
+        {num:3,name:'One arm negative (5s)',detail:'3×3 cada · descanso 3min'},
+        {num:4,name:'Assisted one arm (banda)',detail:'3×4 cada · descanso 2min'},
+        {num:5,name:'Dead hang one arm',detail:'3×10s cada · descanso 60s'},
+      ]}
+    ],
+    unlock:'Um rep de one arm pull-up limpo. Nível absoluto de elite mundial.'
+  },
+  {
+    name:'Human Flag', icon:'🚩', iconClass:'cyan', diff:5, diffLabel:'Nível 5 — Elite',
+    desc:'Corpo horizontal suspenso lateralmente. Requer força extrema de core, ombros e costas.',
+    routine:[
+      {day:'Dia 2 & 5 (15–20 min)',exercises:[
+        {num:1,name:'Bar hang lateral (inclinado)',detail:'4×15s · descanso 60s'},
+        {num:2,name:'Flag attempt tuck',detail:'5×5s · descanso 90s'},
+        {num:3,name:'Straddle flag attempt',detail:'3×4s · descanso 90s'},
+        {num:4,name:'Side plank com rotação',detail:'3×12 cada · descanso 45s'},
+        {num:5,name:'Windmill push-up',detail:'3×8 cada · descanso 60s'},
+      ]}
+    ],
+    unlock:'5s Human Flag limpo. Próximo: Flag push-up & variations.'
+  },
+  {
+    name:'Manna', icon:'🙏', iconClass:'purple', diff:6, diffLabel:'Nível 6 — Super Elite',
+    desc:'L-sit com pernas acima da horizontal. Flexibilidade e força de hip flexors ao extremo.',
+    routine:[
+      {day:'Diário — 15 min (mobilidade intensa)',exercises:[
+        {num:1,name:'Pike stretch ativo',detail:'5×30s · sem descanso'},
+        {num:2,name:'Hip flexor compression',detail:'4×20s · descanso 20s'},
+        {num:3,name:'L-sit progressão',detail:'4×10s · descanso 30s'},
+        {num:4,name:'V-sit attempt',detail:'5×5s · descanso 60s'},
+        {num:5,name:'Manna press attempt',detail:'3×3s · descanso 90s'},
+      ]}
+    ],
+    unlock:'3s de Manna. Apenas ginastas de elite e calisténicos dedicados alcançam isto.'
+  },
+];
+
+// ══════════════════════════════════════
+// DATA — AQUECIMENTO
+// ══════════════════════════════════════
+const WARMUP = [
+  {icon:'🦶',name:'Rotação de tornozelos',detail:'2×10 cada sentido — 2 min'},
+  {icon:'🦵',name:'Leg swings frente/trás',detail:'2×15 cada perna — 2 min'},
+  {icon:'↔️',name:'Leg swings lateral',detail:'2×15 cada perna — 1 min'},
+  {icon:'🌀',name:'Rotação de quadril (copa)',detail:'2×10 cada lado — 1 min'},
+  {icon:'🙌',name:'Arm circles',detail:'2×15 cada sentido — 1 min'},
+  {icon:'🤗',name:'Shoulder dislocations (vara)',detail:'3×10 — 2 min'},
+  {icon:'🔄',name:'Rotação torácica (deitado)',detail:'2×10 cada lado — 1 min'},
+  {icon:'🏃',name:'Jumping jacks',detail:'3×20 — 1 min'},
+  {icon:'🏋️',name:'Scapular push-ups',detail:'2×15 — 1 min'},
+  {icon:'💪',name:'Band pull-aparts',detail:'3×15 — 1 min'},
+  {icon:'🧘',name:'Cat-Cow mobilidade',detail:'2×10 respirações — 1 min'},
+  {icon:'🤸',name:'Worlds Greatest Stretch',detail:'3 cada lado — 2 min'},
+];
+
+const MOBILITY = [
+  {icon:'🧘',name:'Childs Pose (criança)',detail:'60s — respiração profunda'},
+  {icon:'🦵',name:'Hip flexor stretch (low lunge)',detail:'60s cada lado'},
+  {icon:'🐦',name:'Pigeon Pose',detail:'90s cada lado'},
+  {icon:'🔄',name:'Thoracic rotation',detail:'10 reps cada lado'},
+  {icon:'🙌',name:'Cross-body shoulder stretch',detail:'45s cada lado'},
+  {icon:'🦴',name:'Doorway chest stretch',detail:'60s cada posição (3 alturas)'},
+];
+
+// ══════════════════════════════════════
+// DATA — DICAS DE EVOLUÇÃO
+// ══════════════════════════════════════
+const TIPS = [
+  {color:'var(--orange)',title:'📈 Sobrecarga Progressiva — A Lei Principal',
+   body:'Cada semana adiciona 1 rep, reduz 3s de descanso, ou adiciona 1 variação mais difícil. Sem progressão, sem crescimento. Anota sempre o que fizeste.'},
+  {color:'var(--cyan)',title:'💤 Recuperação = Crescimento',
+   body:'Cresces enquanto dormes, NÃO durante o treino. 7–9h de sono. Os músculos de calistenia (maioritariamente fibras lentas) precisam de 48–72h de recuperação. Respeita os dias de descanso.'},
+  {color:'var(--green)',title:'🍗 Nutrição para Calistenia',
+   body:'1.8–2.2g proteína por kg de peso corporal. 50% das calorias de hidratos complexos. Gorduras saudáveis 25–30%. Sem nutrição adequada, as progressões são impossíveis.'},
+  {color:'var(--purple)',title:'📖 Anota cada treino',
+   body:'Escreve: exercício, séries × reps, descanso, como te sentiste. Sem histórico, não sabes de onde vieste nem para onde vais. Usa um caderno simples ou app.'},
+  {color:'var(--yellow)',title:'⚡ Deload — A Semana Estratégica',
+   body:'A cada 4–6 semanas, faz uma semana de deload: 50–60% do volume habitual. Previne overtraining, consolida força e regressa mais forte na semana seguinte.'},
+  {color:'var(--red)',title:'🎯 Especificidade — Treina o que queres melhorar',
+   body:'Se queres Front Lever, treina Front Lever progressões TODOS os dias de treino. 10min de prática específica diária supera 1h semanal.'},
+  {color:'var(--orange)',title:'🔥 Skills vs Hipertrofia',
+   body:'Para skills: treina com peso corporal, series curtas (3–5s hold), muito descanso (2–5min). Para músculo: 8–15 reps, 60–90s descanso. Combina os dois para resultados completos.'},
+  {color:'var(--cyan)',title:'🧘 Flexibilidade é Obrigatória',
+   body:'Stretching diário de 15min aumenta amplitude de movimento e reduz risco de lesão em 40%. Especialmente importante para ombros, quadril e isquiotibiais.'},
+];
+
+// ══════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════
+let timerInterval = null;
+let timerSeconds = 0;
+let timerDuration = 30;
+let timerRunning = false;
+let isResting = false;
+const CIRCUMFERENCE = 2 * Math.PI * 70; // r=70
+
+function setTimerDuration(s, el) {
+  timerDuration = s;
+  timerSeconds = 0;
+  updateTimerDisplay();
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function timerStart() {
+  if (timerRunning) return;
+  timerRunning = true;
+  isResting = false;
+  document.getElementById('timerLabel').textContent = 'TEMPO DE SÉRIE';
+  document.getElementById('timerMode').textContent = 'A CORRER…';
+  document.getElementById('timerDisplay').className = 'timer-display running';
+  document.getElementById('ringProg').style.stroke = 'var(--green)';
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function startRest() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerRunning = true; isResting = true;
+  timerSeconds = timerDuration;
+  document.getElementById('timerLabel').textContent = 'DESCANSO';
+  document.getElementById('timerMode').textContent = 'A DESCANSAR…';
+  document.getElementById('timerDisplay').className = 'timer-display resting';
+  document.getElementById('ringProg').style.stroke = 'var(--cyan)';
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    updateTimerDisplay();
+    if (timerSeconds <= 0) {
+      timerReset();
+      toast('⏰ Descanso terminado! Próxima série!');
+      try { new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAA').play(); } catch(e){}
+    }
+  }, 1000);
+}
+
+function timerPause() {
+  if (!timerRunning) return;
+  clearInterval(timerInterval);
+  timerRunning = false;
+  document.getElementById('timerMode').textContent = 'PAUSADO';
+  document.getElementById('timerDisplay').className = 'timer-display';
+}
+
+function timerReset() {
+  clearInterval(timerInterval);
+  timerRunning = false; isResting = false;
+  timerSeconds = 0;
+  document.getElementById('timerLabel').textContent = 'TEMPO DE SÉRIE';
+  document.getElementById('timerMode').textContent = 'PARADO';
+  document.getElementById('timerDisplay').className = 'timer-display';
+  document.getElementById('ringProg').style.stroke = 'var(--orange)';
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const s = Math.abs(timerSeconds);
+  const mm = String(Math.floor(s/60)).padStart(2,'0');
+  const ss = String(s%60).padStart(2,'0');
+  const txt = `${mm}:${ss}`;
+  document.getElementById('timerDisplay').textContent = txt;
+  document.getElementById('timerDisplay2').textContent = txt;
+
+  // Ring progress
+  const ring = document.getElementById('ringProg');
+  if (isResting && timerDuration > 0) {
+    const pct = timerSeconds / timerDuration;
+    ring.style.strokeDashoffset = CIRCUMFERENCE * (1 - pct);
+  } else {
+    const pct = Math.min(timerSeconds / 120, 1);
+    ring.style.strokeDashoffset = CIRCUMFERENCE * (1 - pct);
+  }
+}
+updateTimerDisplay();
+
+// ══════════════════════════════════════
+// PAGE NAVIGATION
+// ══════════════════════════════════════
+let currentDayIdx = 0;
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function selectWeekDay(idx, el) {
+  currentDayIdx = idx;
+  document.querySelectorAll('.week-day:not(.rest)').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+  renderDayExercises();
+}
+
+// ══════════════════════════════════════
+// RENDER DAY EXERCISES
+// ══════════════════════════════════════
+function renderDayExercises() {
+  const day = DAYS[currentDayIdx];
+  const container = document.getElementById('dayExList');
+
+  const badgeMap = {mantido:'badge-mantido mantido',novo:'badge-novo novo',original:'badge-orig original',musculacao:'badge-musc musculacao'};
+  const badgeLabel = {mantido:'Mantido',novo:'Novo ★',original:'Original',musculacao:'Musculação'};
+
+  let html = `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <div style="width:12px;height:12px;border-radius:50%;background:${day.color};flex-shrink:0;box-shadow:0 0 10px ${day.color}60"></div>
+      <div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.06em">${day.name}</div>
+        <div style="font-size:.7rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase">${day.focus}</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <div style="font-size:.7rem;background:rgba(255,107,43,.1);border:1px solid rgba(255,107,43,.2);color:var(--orange);padding:4px 10px;border-radius:99px">⏱ ${day.time}</div>
+        <div class="day-level lv-${day.level.toLowerCase()}">${day.level}</div>
+      </div>
+    </div>`;
+
+  day.exercises.forEach((ex, i) => {
+    const bClass = badgeMap[ex.type] || 'badge-comp';
+    const isEdited = getEdit(currentDayIdx, i);
+    const dispName = isEdited.name || ex.name;
+    const dispSets = isEdited.sets || ex.sets;
+    const dispReps = isEdited.reps || ex.reps;
+    const dispRest = isEdited.rest || ex.rest;
+    html += `
+      <div class="ex-list-item" onclick="openExModal(${currentDayIdx},${i})">
+        <div class="ex-num">${i+1}</div>
+        <div class="ex-info">
+          <div class="ex-name">${dispName}${isEdited.name ? ' <span style="color:var(--cyan);font-size:.6rem">✏ editado</span>' : ''}</div>
+          <div class="ex-meta">${dispSets} séries × ${dispReps} · descanso ${dispRest}</div>
+          <div class="ex-badge-row">
+            <span class="badge ${bClass}">${badgeLabel[ex.type]||ex.type}</span>
+            <span class="badge" style="background:rgba(255,255,255,.05);color:var(--muted);border:1px solid var(--border)">${ex.focus.split('—')[0].trim()}</span>
+            ${isEdited.notes ? '<span class="badge" style="background:rgba(0,229,255,.08);color:var(--cyan);border:1px solid rgba(0,229,255,.2)">📝 nota</span>' : ''}
+          </div>
+        </div>
+        <button class="edit-btn-small" onclick="event.stopPropagation();openEditModal(${currentDayIdx},${i})" style="flex-shrink:0;margin-left:6px">✏</button>
+        <div class="ex-chevron">›</div>
+      </div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+// ══════════════════════════════════════
+// EXERCISE MODAL
+// ══════════════════════════════════════
+function openExModal(dayIdx, exIdx) {
+  const ex = DAYS[dayIdx].exercises[exIdx];
+  const ed = getEdit(dayIdx, exIdx);
+  const box = document.getElementById('exModalBox');
+
+  const dispName = ed.name || ex.name;
+  const dispSets = ed.sets || ex.sets;
+  const dispReps = ed.reps || ex.reps;
+  const dispRest = ed.rest || ex.rest;
+  const dispFocus = ed.focus || ex.focus;
+
+  const stepsHTML = ex.steps.map((s,i) => `
+    <div class="step-box">
+      <div class="step-num">${i+1}</div>
+      <div style="font-size:.72rem;color:var(--text);line-height:1.5">${s}</div>
+    </div>`).join('');
+
+  const primaryHTML = ex.primary.map(m => `<span class="muscle-tag primary">${m}</span>`).join('');
+  const secondHTML = ex.muscles.filter(m => !ex.primary.includes(m))
+    .map(m => `<span class="muscle-tag">${m}</span>`).join('');
+
+  const cuesHTML = ex.cues.map(c => `<li><span>${c}</span></li>`).join('');
+
+  const notesBlock = ed.notes ? `
+    <div class="ex-section" style="border-color:rgba(0,229,255,.25)">
+      <div class="ex-section-title" style="color:var(--cyan)">📝 As Minhas Notas</div>
+      <p style="color:var(--text)">${ed.notes}</p>
+    </div>` : '';
+
+  box.innerHTML = `
+    <div class="modal-top">
+      <div class="modal-icon">${ex.icon}</div>
+      <div style="flex:1">
+        <div class="modal-title">${dispName}${ed.name ? ' <span style="font-size:.7rem;color:var(--cyan)">✏</span>' : ''}</div>
+        <div class="modal-sub">${dispFocus}</div>
+      </div>
+      <button class="edit-btn-small" onclick="closeModal('exModal');openEditModal(${dayIdx},${exIdx})" style="margin-right:8px">✏ Editar</button>
+      <button class="modal-close" onclick="closeModal('exModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-grid">
+        <div class="info-box"><div class="info-box-val">${dispSets}</div><div class="info-box-lbl">Séries</div></div>
+        <div class="info-box"><div class="info-box-val">${dispReps}</div><div class="info-box-lbl">Reps / Tempo</div></div>
+        <div class="info-box"><div class="info-box-val">${dispRest}</div><div class="info-box-lbl">Descanso</div></div>
+        <div class="info-box"><div class="info-box-val">${ex.muscles.length}</div><div class="info-box-lbl">Músculos</div></div>
+      </div>
+
+      ${notesBlock}
+
+      <div class="ex-visual">
+        <div class="ex-visual-icon">${ex.icon}</div>
+        <div style="position:relative;z-index:1;font-weight:600;font-size:.85rem">${dispName}</div>
+        <div style="position:relative;z-index:1;font-size:.68rem;color:var(--muted)">Visualização do movimento</div>
+      </div>
+
+      <div class="ex-section">
+        <div class="ex-section-title">📋 Descrição</div>
+        <p>${ex.desc}</p>
+      </div>
+
+      <div class="ex-section">
+        <div class="ex-section-title">🎯 Músculos Trabalhados</div>
+        <div class="muscles-row" style="margin-bottom:6px">
+          <span style="font-size:.65rem;color:var(--muted)">PRIMÁRIOS:</span>
+          ${primaryHTML}
+        </div>
+        <div class="muscles-row">
+          <span style="font-size:.65rem;color:var(--muted)">SECUNDÁRIOS:</span>
+          ${secondHTML || '<span style="font-size:.75rem;color:var(--muted)">—</span>'}
+        </div>
+      </div>
+
+      <div class="ex-section">
+        <div class="ex-section-title">📐 Como Executar (${ex.steps.length} passos)</div>
+        <div class="ex-visual-steps">${stepsHTML}</div>
+      </div>
+
+      <div class="ex-section">
+        <div class="ex-section-title">⚡ Cues Técnicos</div>
+        <ul>${cuesHTML}</ul>
+      </div>
+
+      <div class="ex-section" style="border-color:rgba(255,107,43,.2)">
+        <div class="ex-section-title">📈 Progressão</div>
+        <p>${ex.progression}</p>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-timer btn-rest" onclick="startRest();closeModal('exModal');showPage('cronometro',document.querySelector('.nav-tab:last-child'))" style="flex:1;font-size:.8rem;padding:10px">☕ Iniciar Descanso</button>
+        <button class="btn-timer btn-start" onclick="timerStart();closeModal('exModal')" style="flex:1;font-size:.8rem;padding:10px">▶ Timer de Série</button>
+      </div>
+    </div>`;
+
+  document.getElementById('exModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+// ══════════════════════════════════════
+// RENDER SKILLS
+// ══════════════════════════════════════
+function renderSkills() {
+  const container = document.getElementById('skillsList');
+  container.innerHTML = SKILLS.map((sk, i) => {
+    const routineHTML = sk.routine.map(r => {
+      const exHTML = r.exercises.map(e => `
+        <div class="routine-ex">
+          <div class="routine-ex-num">${e.num}</div>
+          <div class="routine-ex-name">${e.name}</div>
+          <div class="routine-ex-detail">${e.detail}</div>
+        </div>`).join('');
+      return `<div class="routine-day"><div class="routine-day-title">⏱ ${r.day}</div>${exHTML}</div>`;
+    }).join('');
+
+    const dots = Array.from({length:6},(_,j)=>`<span style="color:${j<sk.diff?'var(--orange)':'var(--border2)'}">●</span>`).join(' ');
+
+    return `
+      <div class="skill-node" id="sk${i}">
+        <div class="skill-node-header" onclick="toggleSkill(${i})">
+          <div class="skill-icon ${sk.iconClass}">${sk.icon}</div>
+          <div style="flex:1">
+            <div class="skill-name">${sk.name}</div>
+            <div class="skill-diff diff-${sk.diff}">${sk.diffLabel}</div>
+            <div style="margin-top:4px;font-size:.75rem;letter-spacing:.08em">${dots}</div>
+          </div>
+          <div class="skill-arrow">›</div>
+        </div>
+        <div class="skill-body">
+          <p class="skill-desc">${sk.desc}</p>
+          ${routineHTML}
+          <div class="unlock-bar">
+            <div class="unlock-title">🔓 CONDIÇÃO DE DESBLOQUEIO</div>
+            <div style="font-size:.8rem;color:var(--text)">${sk.unlock}</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleSkill(i) {
+  const node = document.getElementById('sk'+i);
+  node.classList.toggle('open');
+}
+
+// ══════════════════════════════════════
+// RENDER WARMUP
+// ══════════════════════════════════════
+function renderWarmup() {
+  document.getElementById('warmupGrid').innerHTML = WARMUP.map(w => `
+    <div class="warmup-card">
+      <div class="warmup-icon">${w.icon}</div>
+      <div class="warmup-name">${w.name}</div>
+      <div class="warmup-detail">${w.detail}</div>
+    </div>`).join('');
+
+  document.getElementById('mobilityGrid').innerHTML = MOBILITY.map(m => `
+    <div class="warmup-card" style="border-left-color:var(--cyan)">
+      <div class="warmup-icon">${m.icon}</div>
+      <div class="warmup-name">${m.name}</div>
+      <div class="warmup-detail">${m.detail}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════
+// RENDER TIPS
+// ══════════════════════════════════════
+function renderTips() {
+  document.getElementById('tipsList').innerHTML = TIPS.map(t => `
+    <div class="tip-card" style="border-left-color:${t.color}">
+      <div class="tip-title">${t.title}</div>
+      <div class="tip-body">${t.body}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════
+// MODAL UTILS
+// ══════════════════════════════════════
+function showModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+});
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ══════════════════════════════════════
+// EDIT SYSTEM — localStorage
+// ══════════════════════════════════════
+let editingDay = 0;
+let editingEx = 0;
+
+function editKey(d, e) { return 'edit_' + d + '_' + e; }
+
+function getEdit(d, e) {
+  try { return JSON.parse(localStorage.getItem(editKey(d,e)) || '{}'); }
+  catch(err) { return {}; }
+}
+
+function openEditModal(dayIdx, exIdx) {
+  editingDay = dayIdx;
+  editingEx = exIdx;
+  const ex = DAYS[dayIdx].exercises[exIdx];
+  const ed = getEdit(dayIdx, exIdx);
+  document.getElementById('editModalSub').textContent = ex.name;
+  document.getElementById('editName').value  = ed.name  || ex.name;
+  document.getElementById('editSets').value  = ed.sets  || ex.sets;
+  document.getElementById('editReps').value  = ed.reps  || ex.reps;
+  document.getElementById('editRest').value  = ed.rest  || ex.rest;
+  document.getElementById('editFocus').value = ed.focus || ex.focus;
+  document.getElementById('editNotes').value = ed.notes || '';
+  // highlight matching rest preset
+  document.querySelectorAll('#restPresets .preset-btn').forEach(b => {
+    b.classList.toggle('sel', b.textContent === (ed.rest || ex.rest));
+  });
+  showModal('editModal');
+}
+
+function setEditRest(val, el) {
+  document.getElementById('editRest').value = val;
+  document.querySelectorAll('#restPresets .preset-btn').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function saveEditExercise() {
+  const data = {
+    name:  document.getElementById('editName').value.trim(),
+    sets:  document.getElementById('editSets').value.trim(),
+    reps:  document.getElementById('editReps').value.trim(),
+    rest:  document.getElementById('editRest').value.trim(),
+    focus: document.getElementById('editFocus').value.trim(),
+    notes: document.getElementById('editNotes').value.trim(),
+  };
+  // only save if different from original
+  const ex = DAYS[editingDay].exercises[editingEx];
+  const changed = {};
+  if (data.name  !== ex.name)  changed.name  = data.name;
+  if (data.sets  !== ex.sets)  changed.sets  = data.sets;
+  if (data.reps  !== ex.reps)  changed.reps  = data.reps;
+  if (data.rest  !== ex.rest)  changed.rest  = data.rest;
+  if (data.focus !== ex.focus) changed.focus = data.focus;
+  if (data.notes) changed.notes = data.notes;
+  localStorage.setItem(editKey(editingDay, editingEx), JSON.stringify(changed));
+  closeModal('editModal');
+  renderDayExercises();
+  toast('✓ Exercício guardado!');
+}
+
+function resetEditExercise() {
+  if (!confirm('Repor valores originais?')) return;
+  localStorage.removeItem(editKey(editingDay, editingEx));
+  closeModal('editModal');
+  renderDayExercises();
+  toast('↺ Valores originais repostos');
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+renderDayExercises();
+renderSkills();
+renderWarmup();
+renderTips();
+
+// ══════════════════════════════════════
+// SERVICE WORKER REGISTER
+// ══════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(r => console.log('[CALIS] SW registado:', r.scope))
+      .catch(e => console.warn('[CALIS] SW falhou:', e));
+  });
+}
+
+// ══════════════════════════════════════
+// PWA INSTALL PROMPT
+// ══════════════════════════════════════
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById('installBtn');
+  if (btn) btn.style.display = 'inline-flex';
+});
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  const btn = document.getElementById('installBtn');
+  if (btn) btn.style.display = 'none';
+  toast('🎉 CALIS instalado com sucesso!');
+});
+function installApp() {
+  if (!deferredPrompt) {
+    toast('Usa o menu do browser para instalar ⋮ → Instalar app');
+    return;
+  }
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+}
+
+// ONLINE/OFFLINE indicator
+function updateOnlineStatus() {
+  const dot = document.getElementById('onlineDot');
+  const lbl = document.getElementById('onlineLabel');
+  if (!dot || !lbl) return;
+  if (navigator.onLine) {
+    dot.style.background = '#39ff14';
+    lbl.textContent = 'Online';
+  } else {
+    dot.style.background = '#ff6b2b';
+    lbl.textContent = 'Offline';
+  }
+}
+window.addEventListener('online',  () => { updateOnlineStatus(); toast('📶 Conectado'); });
+window.addEventListener('offline', () => { updateOnlineStatus(); toast('📴 Modo offline'); });
+updateOnlineStatus();
+</script>
+</body>
+</html>
